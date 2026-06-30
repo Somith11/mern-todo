@@ -1,0 +1,15 @@
+# Netlify config — alternative to Vercel.
+# In Netlify: Add new site → import from Git → pick this repo.
+# These settings tell it the frontend lives in client/ and how to build it.
+# Set VITE_API_URL in Site settings → Environment variables.
+
+[build]
+  base = "client"
+  command = "npm run build"
+  publish = "client/dist"
+
+# Send every route back to index.html so React Router handles it (SPA).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

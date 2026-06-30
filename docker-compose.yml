@@ -1,0 +1,46 @@
+# Run the whole stack locally with one command:
+#   docker compose up --build
+#
+# Frontend → http://localhost:5173
+# API      → http://localhost:5000
+# MongoDB  → localhost:27017 (data persisted in the "mongo-data" volume)
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  api:
+    build: ./server
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    ports:
+      - "5000:5000"
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      # "mongo" is the service name above, resolvable on the compose network.
+      MONGO_URI: mongodb://mongo:27017/mern_todo
+      JWT_SECRET: local-dev-secret-change-me
+      JWT_EXPIRES_IN: 7d
+      CLIENT_URL: http://localhost:5173
+
+  client:
+    build:
+      context: ./client
+      args:
+        # The browser talks to the API on the host, so use localhost here.
+        VITE_API_URL: http://localhost:5000
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+
+volumes:
+  mongo-data:
